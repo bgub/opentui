@@ -56,8 +56,8 @@ export class JSCallback {
     if (runtime === "bun") {
       const ffi = getBunFFI()
       const handle = ffi.callback
-        ? ffi.callback(toBunSignature(signature), fn)
-        : new ffi.JSCallback(fn, toBunSignature(signature))
+        ? ffi.callback(signature, fn)
+        : new ffi.JSCallback(fn, signature)
       this.bunHandle = handle
       this.ptr = toPointer(handle.ptr)
       return
@@ -90,7 +90,7 @@ export function dlopen(
   symbols: Record<string, any>
   close: () => void
 } {
-  const runtime = detectRuntime()
+  const runtime = detectFfiRuntime()
 
   if (runtime === "bun") {
     const ffi = getBunFFI()
@@ -163,7 +163,7 @@ function getPointerParameterIndices(symbol: CompatSymbolDefinition): number[] {
 }
 
 export function ptr(value: ArrayBuffer | ArrayBufferView): Pointer {
-  const runtime = detectRuntime()
+  const runtime = detectFfiRuntime()
 
   if (runtime === "bun") {
     return toPointer(getBunFFI().ptr(value))
@@ -179,7 +179,7 @@ export function ptr(value: ArrayBuffer | ArrayBufferView): Pointer {
 }
 
 export function toArrayBuffer(pointer: Pointer, byteOffset = 0, byteLength?: number): ArrayBuffer {
-  const runtime = detectRuntime()
+  const runtime = detectFfiRuntime()
 
   if (runtime === "bun") {
     return getBunFFI().toArrayBuffer(pointer, byteOffset, byteLength)
@@ -197,7 +197,7 @@ export function toArrayBuffer(pointer: Pointer, byteOffset = 0, byteLength?: num
 }
 
 export function pointerFromAddress(address: number | bigint): Pointer {
-  const runtime = detectRuntime()
+  const runtime = detectFfiRuntime()
 
   if (runtime === "bun") {
     return typeof address === "bigint" ? Number(address) : address
@@ -243,37 +243,28 @@ export function pointerToBigInt(pointer: unknown): bigint {
   throw new TypeError("Unsupported pointer value")
 }
 
-function detectRuntime(): RuntimeKind {
-  return detectFfiRuntime()
-}
-
-export function normalizeSymbolsForRuntime(
+function normalizeSymbolsForRuntime(
   symbols: CompatSymbolDefinitions,
   runtime: RuntimeKind,
 ): Record<string, any> {
-  return runtime === "bun" ? toBunSymbols(symbols) : toDenoSymbols(symbols)
-}
+  const out: Record<string, any> = {}
 
-function normalizeSymbol(symbol: CompatSymbolDefinition): {
-  args: NativeType[]
-  returns: NativeType
-  nonblocking?: boolean
-} {
-  const args = symbol.parameters ?? symbol.args ?? []
-  const returns = symbol.result ?? symbol.returns ?? "void"
+  for (const [name, symbol] of Object.entries(symbols)) {
+    const args = symbol.parameters ?? symbol.args ?? []
+    const returns = symbol.result ?? symbol.returns ?? "void"
 
-  return {
-    args,
-    returns,
-    nonblocking: symbol.nonblocking,
+    if (runtime === "bun") {
+      out[name] = { args, returns, nonblocking: symbol.nonblocking }
+    } else {
+      out[name] = {
+        parameters: args.map(toDenoType),
+        result: toDenoType(returns),
+        nonblocking: symbol.nonblocking,
+      }
+    }
   }
-}
 
-function toBunSignature(signature: CallbackSignature): { args: NativeType[]; returns: NativeType } {
-  return {
-    args: signature.args,
-    returns: signature.returns,
-  }
+  return out
 }
 
 function toDenoSignature(signature: CallbackSignature): { parameters: string[]; result: string } {
@@ -281,35 +272,6 @@ function toDenoSignature(signature: CallbackSignature): { parameters: string[]; 
     parameters: signature.args.map(toDenoType),
     result: toDenoType(signature.returns),
   }
-}
-
-function toBunSymbols(
-  symbols: CompatSymbolDefinitions,
-): Record<string, { args: NativeType[]; returns: NativeType; nonblocking?: boolean }> {
-  const out: Record<string, { args: NativeType[]; returns: NativeType; nonblocking?: boolean }> = {}
-
-  for (const [name, symbol] of Object.entries(symbols)) {
-    out[name] = normalizeSymbol(symbol)
-  }
-
-  return out
-}
-
-function toDenoSymbols(
-  symbols: CompatSymbolDefinitions,
-): Record<string, { parameters: string[]; result: string; nonblocking?: boolean }> {
-  const out: Record<string, { parameters: string[]; result: string; nonblocking?: boolean }> = {}
-
-  for (const [name, symbol] of Object.entries(symbols)) {
-    const normalized = normalizeSymbol(symbol)
-    out[name] = {
-      parameters: normalized.args.map(toDenoType),
-      result: toDenoType(normalized.returns),
-      nonblocking: normalized.nonblocking,
-    }
-  }
-
-  return out
 }
 
 function toDenoType(type: NativeType): string {

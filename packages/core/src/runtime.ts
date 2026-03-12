@@ -2,11 +2,8 @@ export type RuntimeKind = "bun" | "deno"
 
 type BunGlobal = {
   FFI?: unknown
-  platform?: string
   stringWidth?: (value: string) => number
   sleep?: (ms: number) => Promise<void>
-  file?: (path: string) => unknown
-  serve?: (options: RuntimeServeOptions) => RuntimeServer
   stripANSI?: (value: string) => string
 }
 
@@ -19,20 +16,6 @@ type DenoGlobal = {
     os?: string
     arch?: string
   }
-  readFileSync?: (path: string) => Uint8Array
-  serve?: (
-    options: { port: number },
-    handler: (request: Request) => Response | Promise<Response>,
-  ) => { shutdown: () => Promise<void> }
-}
-
-export type RuntimeServeOptions = {
-  port: number
-  fetch: (request: Request) => Response | Promise<Response>
-}
-
-export type RuntimeServer = {
-  stop: () => void
 }
 
 type ProcessGlobal = {
@@ -67,10 +50,6 @@ export function detectFfiRuntime(): RuntimeKind {
   }
 
   throw new Error("Unsupported runtime. Expected Bun or Deno.")
-}
-
-export function isDenoRuntime(): boolean {
-  return getDenoGlobal() !== undefined
 }
 
 export function getRuntimePlatformArch(): { platform: string; arch: string } {

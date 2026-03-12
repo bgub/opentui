@@ -422,14 +422,6 @@ function serializeSnapshotValue(value: unknown): string {
   }
 }
 
-function serializeInlineSnapshotValue(value: unknown): string {
-  if (typeof value === "string") {
-    return `"${value}"`
-  }
-
-  return serializeSnapshotValue(value)
-}
-
 function getSnapshotEntriesForFile(testFilePath: string): Map<string, string> {
   const snapshotPath = join(dirname(testFilePath), "__snapshots__", `${basename(testFilePath)}.snap`)
 
@@ -496,7 +488,7 @@ expect.extend({
       }
     }
 
-    const received = serializeInlineSnapshotValue(context.value)
+    const received = serializeSnapshotValue(context.value)
     const expected = normalizeInlineSnapshot(inlineSnapshot)
     const pass = received === expected
 
