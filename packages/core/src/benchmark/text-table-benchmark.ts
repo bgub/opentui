@@ -11,7 +11,7 @@ import {
 import { createTestRenderer } from "../testing"
 import { Command } from "commander"
 import { existsSync } from "node:fs"
-import { mkdir } from "node:fs/promises"
+import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 const realStdoutWrite = process.stdout.write.bind(process.stdout)
@@ -916,7 +916,7 @@ async function outputResults(
   if (outputPath) {
     try {
       const json = JSON.stringify(payload, null, 2)
-      await Bun.write(outputPath, json)
+      await writeFile(outputPath, json)
     } catch (error: any) {
       writeLine(`Error writing results to ${outputPath}: ${error.message}`)
     }

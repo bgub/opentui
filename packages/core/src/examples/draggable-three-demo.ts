@@ -21,7 +21,7 @@ import {
   MeshPhongMaterial,
   Vector3,
 } from "three"
-import { ThreeRenderable } from "../3d"
+import { ThreeRenderable } from "../3d/index"
 
 let nextZIndex = 200
 let keyListener: ((key: KeyEvent) => void) | null = null

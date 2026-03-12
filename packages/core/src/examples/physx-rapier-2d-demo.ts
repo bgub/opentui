@@ -21,10 +21,9 @@ import { PhysicsExplosionManager, type PhysicsExplosionHandle } from "../3d/anim
 import { RapierPhysicsWorld } from "../3d/physics/RapierPhysicsAdapter"
 import RAPIER from "@dimforge/rapier2d-simd-compat"
 import { MeshLambertNodeMaterial } from "three/webgpu"
-import { ThreeCliRenderer } from "../3d"
+import { ThreeCliRenderer } from "../3d/index"
 
-// @ts-ignore
-import cratePath from "./assets/concrete.png" with { type: "image/png" }
+const cratePath = new URL("./assets/concrete.png", import.meta.url).pathname
 
 const SUBDIVISION = 4
 const DENSITY = 2.2

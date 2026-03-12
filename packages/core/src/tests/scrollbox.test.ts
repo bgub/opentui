@@ -1,5 +1,5 @@
 import { test, expect, beforeEach, afterEach, describe } from "bun:test"
-import { createTestRenderer, type TestRenderer, type MockMouse, MockTreeSitterClient } from "../testing"
+import { createTestRenderer, type TestRenderer, type MockMouse, MockTreeSitterClient } from "../testing/index"
 import { ScrollBoxRenderable } from "../renderables/ScrollBox"
 import { BoxRenderable } from "../renderables/Box"
 import { TextRenderable } from "../renderables/Text"

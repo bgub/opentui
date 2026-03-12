@@ -17,25 +17,14 @@ import {
   type ThemeMode,
 } from "../index"
 import { measureText } from "../lib/ascii.font"
-import * as goldenStarDemo from "./golden-star-demo"
 import * as boxExample from "./fonts"
-import * as fractalShaderExample from "./fractal-shader-demo"
 import * as framebufferExample from "./framebuffer-demo"
-import * as lightsPhongExample from "./lights-phong-demo"
-import * as physxPlanckExample from "./physx-planck-2d-demo"
-import * as physxRapierExample from "./physx-rapier-2d-demo"
 import * as opentuiDemo from "./opentui-demo"
 import * as nestedZIndexDemo from "./nested-zindex-demo"
 import * as relativePositioningDemo from "./relative-positioning-demo"
 import * as transparencyDemo from "./transparency-demo"
-import * as draggableThreeDemo from "./draggable-three-demo"
 import * as scrollExample from "./scroll-example"
 import * as stickyScrollExample from "./sticky-scroll-example"
-import * as shaderCubeExample from "./shader-cube-demo"
-import * as spriteAnimationExample from "./sprite-animation-demo"
-import * as spriteParticleExample from "./sprite-particle-generator-demo"
-import * as staticSpriteExample from "./static-sprite-demo"
-import * as textureLoadingExample from "./texture-loading-demo"
 import * as timelineExample from "./timeline-example"
 import * as tabSelectExample from "./tab-select-demo"
 import * as selectExample from "./select-demo"
@@ -77,6 +66,25 @@ interface Example {
   description: string
   run?: (renderer: CliRenderer) => void
   destroy?: (renderer: CliRenderer) => void
+}
+
+// Lazy-load demos that depend on bun-webgpu (3D/WebGPU) so the demo
+// selector can start without resolving bun:ffi under Deno.
+function lazyDemo(
+  loader: () => Promise<{ run: (r: CliRenderer) => void; destroy: (r: CliRenderer) => void }>,
+): Pick<Example, "run" | "destroy"> {
+  let mod: { run: (r: CliRenderer) => void; destroy: (r: CliRenderer) => void } | null = null
+  return {
+    run: (renderer: CliRenderer) => {
+      loader().then((m) => {
+        mod = m
+        m.run(renderer)
+      })
+    },
+    destroy: (renderer: CliRenderer) => {
+      mod?.destroy(renderer)
+    },
+  }
 }
 
 interface ExampleTheme {
@@ -137,8 +145,7 @@ const examples: Example[] = [
   {
     name: "Golden Star Demo",
     description: "3D golden star with particle effects and animated text celebrating 5000 stars",
-    run: goldenStarDemo.run,
-    destroy: goldenStarDemo.destroy,
+    ...lazyDemo(() => import("./golden-star-demo")),
   },
   {
     name: "Mouse Interaction Demo",
@@ -288,26 +295,22 @@ const examples: Example[] = [
   {
     name: "Draggable ThreeRenderable",
     description: "Draggable WebGPU cube with live animation",
-    run: draggableThreeDemo.run,
-    destroy: draggableThreeDemo.destroy,
+    ...lazyDemo(() => import("./draggable-three-demo")),
   },
   {
     name: "Static Sprite",
     description: "Static sprite rendering demo",
-    run: staticSpriteExample.run,
-    destroy: staticSpriteExample.destroy,
+    ...lazyDemo(() => import("./static-sprite-demo")),
   },
   {
     name: "Sprite Animation",
     description: "Animated sprite sequences",
-    run: spriteAnimationExample.run,
-    destroy: spriteAnimationExample.destroy,
+    ...lazyDemo(() => import("./sprite-animation-demo")),
   },
   {
     name: "Sprite Particles",
     description: "Particle system with sprites",
-    run: spriteParticleExample.run,
-    destroy: spriteParticleExample.destroy,
+    ...lazyDemo(() => import("./sprite-particle-generator-demo")),
   },
   {
     name: "Framebuffer Demo",
@@ -318,8 +321,7 @@ const examples: Example[] = [
   {
     name: "Texture Loading",
     description: "Loading and displaying textures",
-    run: textureLoadingExample.run,
-    destroy: textureLoadingExample.destroy,
+    ...lazyDemo(() => import("./texture-loading-demo")),
   },
   {
     name: "ScrollBox Demo",
@@ -348,32 +350,27 @@ const examples: Example[] = [
   {
     name: "Shader Cube",
     description: "3D cube with custom shaders",
-    run: shaderCubeExample.run,
-    destroy: shaderCubeExample.destroy,
+    ...lazyDemo(() => import("./shader-cube-demo")),
   },
   {
     name: "Fractal Shader",
     description: "Fractal rendering with shaders",
-    run: fractalShaderExample.run,
-    destroy: fractalShaderExample.destroy,
+    ...lazyDemo(() => import("./fractal-shader-demo")),
   },
   {
     name: "Phong Lighting",
     description: "Phong lighting model demo",
-    run: lightsPhongExample.run,
-    destroy: lightsPhongExample.destroy,
+    ...lazyDemo(() => import("./lights-phong-demo")),
   },
   {
     name: "Physics Planck",
     description: "2D physics with Planck.js",
-    run: physxPlanckExample.run,
-    destroy: physxPlanckExample.destroy,
+    ...lazyDemo(() => import("./physx-planck-2d-demo")),
   },
   {
     name: "Physics Rapier",
     description: "2D physics with Rapier",
-    run: physxRapierExample.run,
-    destroy: physxRapierExample.destroy,
+    ...lazyDemo(() => import("./physx-rapier-2d-demo")),
   },
   {
     name: "Timeline Example",

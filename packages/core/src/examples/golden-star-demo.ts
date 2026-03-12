@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { createCliRenderer, CliRenderer, FrameBufferRenderable, BoxRenderable, OptimizedBuffer } from "../index"
-import { RGBA } from "../lib"
+import { RGBA } from "../lib/index"
 import { ASCIIFontRenderable } from "../renderables/ASCIIFont"
 import type { ASCIIFontName } from "../lib/ascii.font"
 import {
@@ -24,7 +24,7 @@ import {
   Quaternion,
   ConeGeometry,
 } from "three"
-import { ThreeCliRenderer } from "../3d"
+import { ThreeCliRenderer } from "../3d/index"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
 
 interface StarParticle {

@@ -3,7 +3,7 @@ import { createTestRenderer, type TestRenderer } from "./test-renderer"
 import { TextRenderable } from "../renderables/Text"
 import { BoxRenderable } from "../renderables/Box"
 import { TextAttributes, type CapturedFrame } from "../types"
-import { RGBA } from "../lib"
+import { RGBA } from "../lib/index"
 
 describe("captureSpans", () => {
   let renderer: TestRenderer

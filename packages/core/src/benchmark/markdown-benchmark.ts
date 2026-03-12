@@ -5,8 +5,9 @@ import { resolveRenderLib } from "../zig"
 import { Command } from "commander"
 import path from "node:path"
 import { existsSync } from "node:fs"
-import { mkdir, mkdtemp, readFile, unlink } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, unlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
+import { spawn } from "node:child_process"
 
 const realStdoutWrite = process.stdout.write.bind(process.stdout)
 const nativeLib = resolveRenderLib()
@@ -1047,7 +1048,7 @@ async function runStreamingIterations(
     }
 
     if (ctx.streamIntervalMs > 0) {
-      await Bun.sleep(ctx.streamIntervalMs)
+      await new Promise((r) => setTimeout(r, ctx.streamIntervalMs))
     }
   }
 
@@ -1666,7 +1667,7 @@ async function outputResults(
   if (outputPath) {
     try {
       const json = JSON.stringify(payload, null, 2)
-      await Bun.write(outputPath, json)
+      await writeFile(outputPath, json)
     } catch (error: any) {
       writeLine(`Error writing results to ${outputPath}: ${error.message}`)
     }
@@ -1737,16 +1738,15 @@ async function runSpawnedScenarios(plans: ScenarioPlan[]): Promise<void> {
   for (const plan of plans) {
     const jsonPath = path.join(tempDir, `scenario-${plan.name}.json`)
     const args = buildChildArgs(process.argv.slice(2), plan.name, jsonPath)
-    const child = Bun.spawn([process.execPath, new URL(import.meta.url).pathname, ...args], {
-      stdout: "inherit",
-      stderr: "inherit",
+    const child = spawn(process.execPath, [new URL(import.meta.url).pathname, ...args], {
+      stdio: "inherit",
       env: {
         ...process.env,
         OTUI_OVERRIDE_STDOUT: "false",
         OTUI_USE_ALTERNATE_SCREEN: "false",
       },
     })
-    const exitCode = await child.exited
+    const exitCode = await new Promise<number | null>((resolve) => child.on("exit", resolve))
     if (exitCode !== 0) {
       throw new Error(`Scenario ${plan.name} failed with exit code ${exitCode}`)
     }

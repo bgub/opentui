@@ -11,11 +11,10 @@ import {
 } from "../index"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
 import * as THREE from "three"
-import { ThreeCliRenderer } from "../3d"
+import { ThreeCliRenderer } from "../3d/index"
 import { SpriteUtils } from "../3d/SpriteUtils"
 
-// @ts-ignore - Bun specific import attribute for assets
-import staticImagePath from "./assets/main_char_idle.png" with { type: "image/png" }
+const staticImagePath = new URL("./assets/main_char_idle.png", import.meta.url).pathname
 
 let engine: ThreeCliRenderer | null = null
 let scene: THREE.Scene | null = null

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { CliRenderer, createCliRenderer, BoxRenderable, TextRenderable, RGBA } from ".."
+import { CliRenderer, createCliRenderer, BoxRenderable, TextRenderable, RGBA } from "../index"
 import { ASCIIFontRenderable } from "../renderables/ASCIIFont"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
 

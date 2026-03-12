@@ -12,7 +12,7 @@ import {
   yellow,
   cyan,
   magenta,
-} from ".."
+} from "../index"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
 
 let mainContainer: BoxRenderable | null = null

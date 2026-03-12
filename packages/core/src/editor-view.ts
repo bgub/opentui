@@ -1,8 +1,8 @@
 import { RGBA } from "./lib/RGBA"
 import { resolveRenderLib, type RenderLib, type VisualCursor, type LineInfo } from "./zig"
-import { type Pointer } from "bun:ffi"
+import { type Pointer } from "./ffi"
 import type { EditBuffer } from "./edit-buffer"
-import { createExtmarksController } from "./lib"
+import { createExtmarksController } from "./lib/index"
 
 export interface Viewport {
   offsetY: number

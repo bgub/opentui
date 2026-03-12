@@ -2,7 +2,7 @@ import { test, expect, beforeEach, afterEach } from "bun:test"
 import { DiffRenderable } from "./Diff"
 import { SyntaxStyle } from "../syntax-style"
 import { RGBA } from "../lib/RGBA"
-import { createMockMouse, createTestRenderer, type TestRenderer } from "../testing"
+import { createMockMouse, createTestRenderer, type TestRenderer } from "../testing/index"
 import type { SimpleHighlight } from "../lib/tree-sitter/types"
 
 let currentRenderer: TestRenderer

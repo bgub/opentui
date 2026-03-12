@@ -95,7 +95,7 @@ class TerminalConsoleCache extends EventEmitter {
 
   public activate(): void {
     if (!this._originalConsole) {
-      this._originalConsole = global.console
+      this._originalConsole = globalThis.console
     }
     this.setupConsoleCapture()
     this.overrideConsoleMethods()
@@ -111,7 +111,7 @@ class TerminalConsoleCache extends EventEmitter {
     // it only provides a subset of methods (log, info, warn, error, debug, etc.).
     // TypeScript's Console interface requires all methods (assert, clear, count, etc.).
     // Using 'as any' as a workaround since we override the methods we use immediately after.
-    global.console = new Console({
+    globalThis.console = new Console({
       stdout: mockStdout,
       stderr: mockStderr,
       colorMode: true,
@@ -163,7 +163,7 @@ class TerminalConsoleCache extends EventEmitter {
 
   private restoreOriginalConsole(): void {
     if (this._originalConsole) {
-      global.console = this._originalConsole
+      globalThis.console = this._originalConsole
     }
 
     this.setupConsoleCapture()

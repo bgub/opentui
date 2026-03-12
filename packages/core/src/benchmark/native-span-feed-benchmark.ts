@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises"
 import { dlopen, FFIType, suffix } from "bun:ffi"
 import { setRenderLibPath } from "../zig"
 
@@ -592,5 +593,5 @@ if (jsonPath) {
     },
     2,
   )
-  await Bun.write(jsonPath, json)
+  await writeFile(jsonPath, json)
 }

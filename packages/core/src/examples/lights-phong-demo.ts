@@ -25,11 +25,9 @@ import { lights } from "three/tsl"
 import { color, fog, rangeFogFactor, checker, uv, mix, texture, normalMap } from "three/tsl"
 import { TeapotGeometry } from "three/addons/geometries/TeapotGeometry.js"
 
-// @ts-ignore
-import normalTexPath from "./assets/Water_2_M_Normal.jpg" with { type: "image/jpeg" }
-// @ts-ignore
-import alphaTexPath from "./assets/roughness_map.jpg" with { type: "image/jpeg" }
-import { ThreeCliRenderer } from "../3d"
+const normalTexPath = new URL("./assets/Water_2_M_Normal.jpg", import.meta.url).pathname
+const alphaTexPath = new URL("./assets/roughness_map.jpg", import.meta.url).pathname
+import { ThreeCliRenderer } from "../3d/index"
 
 interface PhongDemoState {
   camera: PerspectiveCamera

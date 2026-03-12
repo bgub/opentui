@@ -88,12 +88,19 @@ class ParserWorker {
         await mkdir(path.join(this.tsDataPath, "languages"), { recursive: true })
         await mkdir(path.join(this.tsDataPath, "queries"), { recursive: true })
 
-        let { default: treeWasm } = await import("web-tree-sitter/tree-sitter.wasm" as string, {
-          with: { type: "wasm" },
-        })
-
-        if (isBunfsPath(treeWasm)) {
-          treeWasm = normalizeBunfsPath(path.parse(treeWasm).base)
+        let treeWasm: string
+        if ((globalThis as any).Deno) {
+          // Deno doesn't support { type: "wasm" } imports — resolve the path directly
+          const resolved = import.meta.resolve("web-tree-sitter/tree-sitter.wasm")
+          treeWasm = resolved.startsWith("file://") ? new URL(resolved).pathname : resolved
+        } else {
+          const mod = await import("web-tree-sitter/tree-sitter.wasm" as string, {
+            with: { type: "wasm" },
+          })
+          treeWasm = mod.default
+          if (isBunfsPath(treeWasm)) {
+            treeWasm = normalizeBunfsPath(path.parse(treeWasm).base)
+          }
         }
 
         await Parser.init({

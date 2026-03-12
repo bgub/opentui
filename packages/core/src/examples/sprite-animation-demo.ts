@@ -24,11 +24,10 @@ import {
   type ExplosionEffectParameters,
 } from "../3d/animation/ExplodingSpriteEffect"
 
-// @ts-ignore
-import mainCharIdlePath from "./assets/main_char_idle.png" with { type: "image/png" }
+const mainCharIdlePath = new URL("./assets/main_char_idle.png", import.meta.url).pathname
 import { randFloat } from "three/src/math/MathUtils.js"
 import { MeshLambertNodeMaterial } from "three/webgpu"
-import { ThreeCliRenderer } from "../3d"
+import { ThreeCliRenderer } from "../3d/index"
 
 interface SpriteAnimationDemoState {
   engine: ThreeCliRenderer

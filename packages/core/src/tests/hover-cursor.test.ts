@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, afterEach } from "bun:test"
-import { createTestRenderer, MouseButtons, type MockMouse, type TestRenderer } from "../testing"
-import { BoxRenderable } from "../renderables"
+import { createTestRenderer, MouseButtons, type MockMouse, type TestRenderer } from "../testing/index"
+import { BoxRenderable } from "../renderables/index"
 import type { MousePointerStyle } from "../types"
 
 describe("mouse pointer style", () => {

@@ -10,7 +10,7 @@ import {
   type WidthMethod,
 } from "./types"
 import { RGBA, parseColor, type ColorInput } from "./lib/RGBA"
-import type { Pointer } from "bun:ffi"
+import type { Pointer } from "./ffi"
 import { OptimizedBuffer } from "./buffer"
 import { resolveRenderLib, type RenderLib } from "./zig"
 import { TerminalConsole, type ConsoleOptions, capture } from "./console"
@@ -18,6 +18,7 @@ import { type MouseEventType, type RawMouseEvent, type ScrollInfo } from "./lib/
 import { Selection } from "./lib/selection"
 import { Clipboard, type ClipboardTarget } from "./lib/clipboard"
 import { EventEmitter } from "events"
+import { sleep } from "./runtime"
 import { destroySingleton, hasSingleton, singleton } from "./lib/singleton"
 import { getObjectsInViewport } from "./lib/objects-in-viewport"
 import { KeyHandler, InternalKeyHandler } from "./lib/KeyHandler"
@@ -509,7 +510,7 @@ export class CliRenderer extends EventEmitter implements RenderContext {
   private exitHandler: () => void = (() => {
     this.destroy()
     if (env.OTUI_DUMP_CAPTURES) {
-      Bun.sleep(100).then(() => {
+      sleep(100).then(() => {
         this.dumpOutputCache("=== CAPTURED OUTPUT ===\n")
       })
     }
@@ -573,7 +574,6 @@ export class CliRenderer extends EventEmitter implements RenderContext {
       "SIGBREAK", // Ctrl+Break on Windows
       "SIGPIPE", // Broken pipe
       "SIGBUS", // Bus error
-      "SIGFPE", // Floating point exception
     ]
 
     this.clipboard = new Clipboard(this.lib, this.rendererPtr)
@@ -645,21 +645,21 @@ export class CliRenderer extends EventEmitter implements RenderContext {
     this.paletteClock = config.paletteClock
     this._onDestroy = config.onDestroy
 
-    global.requestAnimationFrame = (callback: FrameRequestCallback) => {
+    globalThis.requestAnimationFrame = (callback: FrameRequestCallback) => {
       const id = CliRenderer.animationFrameId++
       this.animationRequest.set(id, callback)
       this.requestLive()
       return id
     }
-    global.cancelAnimationFrame = (handle: number) => {
+    globalThis.cancelAnimationFrame = (handle: number) => {
       this.animationRequest.delete(handle)
     }
 
-    const window = global.window
+    const window = globalThis.window
     if (!window) {
-      global.window = {} as Window & typeof globalThis
+      ;(globalThis as any).window = {} as Window & typeof globalThis
     }
-    global.window.requestAnimationFrame = requestAnimationFrame
+    globalThis.window.requestAnimationFrame = requestAnimationFrame
 
     // Prevents output from being written to the terminal, useful for debugging
     if (env.OTUI_NO_NATIVE_RENDER) {
@@ -677,7 +677,11 @@ export class CliRenderer extends EventEmitter implements RenderContext {
     if (this._exitListenersAdded || this.exitSignals.length === 0) return
 
     this.exitSignals.forEach((signal) => {
-      process.addListener(signal, this.exitHandler)
+      try {
+        process.addListener(signal, this.exitHandler)
+      } catch {
+        // Some runtimes (e.g. Deno) don't allow binding to certain signals
+      }
     })
 
     this._exitListenersAdded = true

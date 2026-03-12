@@ -1,4 +1,4 @@
-import { Renderable, type ViewportBounds } from ".."
+import { Renderable, type ViewportBounds } from "../index"
 import { coordinateToCharacterIndex, fonts } from "./ascii.font"
 
 class SelectionAnchor {

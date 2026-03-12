@@ -47,8 +47,27 @@ export async function createTestRenderer(options: TestRendererOptions): Promise<
   const mockMouse = createMockMouse(renderer)
 
   const renderOnce = async () => {
-    //@ts-expect-error - this is a test renderer
-    await renderer.loop()
+    // Loop until layout is settled. Some components (e.g. LineNumberRenderable)
+    // request re-renders during a frame; Bun's event loop drains the resulting
+    // setTimeout during await, but Deno's does not, so we drain explicitly.
+    const maxIterations = 10
+    for (let i = 0; i < maxIterations; i++) {
+      //@ts-expect-error - this is a test renderer
+      if (renderer.renderTimeout) {
+        //@ts-expect-error
+        clearTimeout(renderer.renderTimeout)
+        //@ts-expect-error
+        renderer.renderTimeout = null
+      }
+      //@ts-expect-error
+      renderer.updateScheduled = false
+      //@ts-expect-error
+      await renderer.loop()
+      //@ts-expect-error
+      if (!renderer.renderTimeout && !renderer.immediateRerenderRequested && !renderer.updateScheduled) {
+        break
+      }
+    }
   }
 
   return {

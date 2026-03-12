@@ -11,7 +11,7 @@ import {
   green,
   yellow,
   cyan,
-} from ".."
+} from "../index"
 import { TextNodeRenderable } from "../renderables/TextNode"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
 

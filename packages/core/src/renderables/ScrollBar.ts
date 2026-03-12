@@ -1,5 +1,6 @@
+import { stringWidth } from "../runtime"
 import type { OptimizedBuffer } from "../buffer"
-import { parseColor, RGBA, type ColorInput } from "../lib"
+import { parseColor, RGBA, type ColorInput } from "../lib/index"
 import type { KeyEvent } from "../lib/KeyHandler"
 import { Renderable, type RenderableOptions } from "../Renderable"
 import type { RenderContext, Timeout } from "../types"
@@ -344,7 +345,7 @@ export class ArrowRenderable extends Renderable {
     }
 
     if (!options.width) {
-      this.width = Bun.stringWidth(this.getArrowChar())
+      this.width = stringWidth(this.getArrowChar())
     }
   }
 

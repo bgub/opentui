@@ -1,6 +1,6 @@
-import { dlopen, toArrayBuffer, JSCallback, ptr, type Pointer } from "bun:ffi"
-import { existsSync, writeFileSync } from "fs"
-import { EventEmitter } from "events"
+import { dlopen, toArrayBuffer, JSCallback, ptr, pointerFromAddress, pointerToBigInt, type Pointer } from "./ffi"
+import { existsSync, writeFileSync } from "node:fs"
+import { EventEmitter } from "node:events"
 import {
   type CursorStyle,
   type CursorStyleOptions,
@@ -42,17 +42,9 @@ import type {
   AllocatorStats,
 } from "./zig-structs"
 import { isBunfsPath } from "./lib/bunfs"
+import { detectFfiRuntime, getProcessOn, getRuntimePlatformArch } from "./runtime"
 
-const module = await import(`@opentui/core-${process.platform}-${process.arch}/index.ts`)
-let targetLibPath = module.default
-
-if (isBunfsPath(targetLibPath)) {
-  targetLibPath = targetLibPath.replace("../", "")
-}
-
-if (!existsSync(targetLibPath)) {
-  throw new Error(`opentui is not supported on the current platform: ${process.platform}-${process.arch}`)
-}
+let targetLibPath = await resolveDefaultLibPath()
 
 registerEnvVar({
   name: "OTUI_DEBUG_FFI",
@@ -104,8 +96,17 @@ let globalTraceSymbols: Record<string, number[]> | null = null
 let globalFFILogPath: string | null = null
 let exitHandlerRegistered = false
 
-function toPointer(value: number | bigint): Pointer {
+function toPointer(value: Pointer): Pointer {
+  if (typeof value === "object") {
+    return pointerToBigInt(value)
+  }
+
   if (typeof value === "bigint") {
+    // Under Deno, keep bigint as-is for consistent Map key types
+    // (callback args arrive as opaque objects → pointerToBigInt → bigint)
+    if (detectFfiRuntime() === "deno") {
+      return value as Pointer
+    }
     if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
       throw new Error("Pointer exceeds safe integer range")
     }
@@ -120,6 +121,12 @@ function toNumber(value: number | bigint): number {
 
 function getOpenTUILib(libPath?: string) {
   const resolvedLibPath = libPath || targetLibPath
+  if (!resolvedLibPath) {
+    const { platform, arch } = getRuntimePlatformArch()
+    throw new Error(
+      `No OpenTUI native library path resolved for ${platform}-${arch}. Call setRenderLibPath(path) or install @opentui/core-${platform}-${arch}.`,
+    )
+  }
 
   const rawSymbols = dlopen(resolvedLibPath, {
     // Logging
@@ -1199,7 +1206,7 @@ function convertToDebugSymbols<T extends Record<string, any>>(symbols: T): T {
   if ((env.OTUI_DEBUG_FFI || env.OTUI_TRACE_FFI) && !exitHandlerRegistered) {
     exitHandlerRegistered = true
 
-    process.on("exit", () => {
+    getProcessOn()?.("exit", () => {
       if (globalTraceSymbols) {
         const allStats: Array<{
           name: string
@@ -1319,7 +1326,7 @@ function convertToDebugSymbols<T extends Record<string, any>>(symbols: T): T {
           const now = new Date()
           const timestamp = now.toISOString().replace(/[:.]/g, "-").replace(/T/, "_").split("Z")[0]
           const traceFilePath = `ffi_otui_trace_${timestamp}.log`
-          Bun.write(traceFilePath, output)
+          writeFileSync(traceFilePath, output)
         } catch (e) {
           console.error("Failed to write FFI trace file:", e)
         }
@@ -3841,3 +3848,62 @@ export function resolveRenderLib(): RenderLib {
 try {
   opentuiLib = new FFIRenderLib(opentuiLibPath)
 } catch (error) {}
+
+async function resolveDefaultLibPath(): Promise<string | undefined> {
+  const { platform, arch } = getRuntimePlatformArch()
+  const runtime = detectFfiRuntime()
+  const packageName = `@opentui/core-${platform}-${arch}`
+  const libFileName = getNativeLibraryFileName(platform)
+
+  // Walk up from this module's directory looking for node_modules with the native package
+  let searchDir = new URL(".", import.meta.url)
+  for (let i = 0; i < 10; i++) {
+    const candidate = new URL(`node_modules/${packageName}/${libFileName}`, searchDir)
+    const candidatePath = decodeURIComponent(candidate.pathname)
+    if (existsSync(candidatePath)) {
+      return candidatePath
+    }
+    const parent = new URL("../", searchDir)
+    if (parent.href === searchDir.href) break
+    searchDir = parent
+  }
+
+  // Try runtime-specific package resolution
+  const packageSpecifier = runtime === "deno" ? `npm:${packageName}` : `${packageName}/index.ts`
+
+  try {
+    const mod = await import(packageSpecifier)
+    const candidate = normalizeNativePath(mod.default)
+    if (candidate && existsSync(candidate)) {
+      return candidate
+    }
+  } catch {
+    // Package not installed - will be resolved lazily via resolveRenderLib/setRenderLibPath
+  }
+
+  return undefined
+}
+
+function getNativeLibraryFileName(platform: string): string {
+  if (platform === "darwin") {
+    return "libopentui.dylib"
+  }
+
+  if (platform === "windows" || platform === "win32") {
+    return "opentui.dll"
+  }
+
+  return "libopentui.so"
+}
+
+function normalizeNativePath(path: unknown): string | undefined {
+  if (typeof path !== "string" || path.length === 0) {
+    return undefined
+  }
+
+  if (isBunfsPath(path)) {
+    return path.replace("../", "")
+  }
+
+  return path
+}

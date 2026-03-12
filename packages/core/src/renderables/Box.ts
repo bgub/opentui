@@ -9,7 +9,7 @@ import {
   borderCharsToArray,
   getBorderSides,
   parseBorderStyle,
-} from "../lib"
+} from "../lib/index"
 import { type ColorInput, RGBA, parseColor } from "../lib/RGBA"
 import { isValidPercentage } from "../lib/renderable.validations"
 import type { RenderContext } from "../types"

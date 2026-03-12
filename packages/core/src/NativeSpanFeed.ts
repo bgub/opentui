@@ -1,4 +1,4 @@
-import { toArrayBuffer, type Pointer } from "bun:ffi"
+import { toArrayBuffer, pointerToBigInt, type Pointer } from "./ffi"
 import { resolveRenderLib } from "./zig"
 import { SpanInfoStruct } from "./zig-structs"
 import type { GrowthPolicy, NativeSpanFeedOptions, NativeSpanFeedStats } from "./zig-structs"
@@ -14,17 +14,16 @@ const enum EventId {
 }
 
 function toPointer(value: number | bigint): Pointer {
-  if (typeof value === "bigint") {
-    if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
-      throw new Error("Pointer exceeds safe integer range")
-    }
-    return Number(value) as Pointer
-  }
   return value as Pointer
 }
 
 function toNumber(value: number | bigint): number {
   return typeof value === "bigint" ? Number(value) : value
+}
+
+/** Normalize a pointer to a consistent Map key type (bigint handles both Deno opaque objects and numeric pointers). */
+function ptrKey(value: Pointer): bigint {
+  return pointerToBigInt(value)
 }
 
 type StreamEventHandler = (eventId: number, arg0: Pointer, arg1: number | bigint) => void
@@ -71,8 +70,8 @@ export class NativeSpanFeed {
   readonly streamPtr: Pointer
   private readonly lib = resolveRenderLib()
   private readonly eventHandler: StreamEventHandler
-  private chunkMap = new Map<Pointer, ArrayBuffer>()
-  private chunkSizes = new Map<Pointer, number>()
+  private chunkMap = new Map<bigint, ArrayBuffer>()
+  private chunkSizes = new Map<bigint, number>()
   private dataHandlers = new Set<DataHandler>()
   private errorHandlers = new Set<(code: number) => void>()
   private drainBuffer: Uint8Array | null = null
@@ -191,16 +190,17 @@ export class NativeSpanFeed {
         case EventId.ChunkAdded: {
           const chunkLen = toNumber(arg1)
           if (chunkLen > 0 && arg0) {
-            if (!this.chunkMap.has(arg0)) {
+            const key = ptrKey(arg0)
+            if (!this.chunkMap.has(key)) {
               const buffer = toArrayBuffer(arg0, 0, chunkLen)
-              this.chunkMap.set(arg0, buffer)
+              this.chunkMap.set(key, buffer)
             }
-            this.chunkSizes.set(arg0, chunkLen)
+            this.chunkSizes.set(key, chunkLen)
           }
           break
         }
         case EventId.Error: {
-          const code = arg0
+          const code = Number(arg0)
           for (const handler of this.errorHandlers) handler(code)
           break
         }
@@ -239,12 +239,13 @@ export class NativeSpanFeed {
       for (const span of spans) {
         if (span.len === 0) continue
 
-        let buffer = this.chunkMap.get(span.chunkPtr)
+        const chunkKey = ptrKey(span.chunkPtr)
+        let buffer = this.chunkMap.get(chunkKey)
         if (!buffer) {
-          const size = this.chunkSizes.get(span.chunkPtr)
+          const size = this.chunkSizes.get(chunkKey)
           if (!size) continue
           buffer = toArrayBuffer(span.chunkPtr, 0, size)
-          this.chunkMap.set(span.chunkPtr, buffer)
+          this.chunkMap.set(chunkKey, buffer)
         }
 
         if (span.offset + span.len > buffer.byteLength) continue

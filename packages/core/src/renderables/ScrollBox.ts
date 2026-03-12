@@ -1,4 +1,4 @@
-import { type KeyEvent } from "../lib"
+import { type KeyEvent } from "../lib/index"
 import { getObjectsInViewport } from "../lib/objects-in-viewport"
 import { LinearScrollAccel, MacOSScrollAccel, type ScrollAcceleration } from "../lib/scroll-acceleration"
 import type { Renderable, RenderableOptions } from "../Renderable"

@@ -15,12 +15,10 @@ import {
 } from "three"
 import { MeshPhongNodeMaterial } from "three/webgpu"
 import { lights } from "three/tsl"
-import { ThreeRenderable, SuperSampleAlgorithm } from "../3d"
+import { ThreeRenderable, SuperSampleAlgorithm } from "../3d/index"
 
-// @ts-ignore
-import cratePath from "./assets/crate.png" with { type: "image/png" }
-// @ts-ignore
-import crateEmissivePath from "./assets/crate_emissive.png" with { type: "image/png" }
+const cratePath = new URL("./assets/crate.png", import.meta.url).pathname
+const crateEmissivePath = new URL("./assets/crate_emissive.png", import.meta.url).pathname
 
 let threeRenderable: ThreeRenderable | null = null
 let keyListener: ((key: KeyEvent) => void) | null = null

@@ -13,20 +13,26 @@ describe("TreeSitterClient Caching", () => {
   const BASE_URL = `http://localhost:${TEST_PORT}`
 
   beforeAll(async () => {
-    const assetsDir = resolve(__dirname, "assets")
-    testServer = Bun.serve({
-      port: TEST_PORT,
-      fetch(req) {
-        const url = new URL(req.url)
-        const filePath = join(assetsDir, url.pathname)
-        return new Response(readFileSync(filePath))
-      },
-    })
+    const assetsDir = resolve(import.meta.dirname!, "assets")
+    const handler = (req: Request) => {
+      const url = new URL(req.url)
+      const filePath = join(assetsDir, url.pathname)
+      return new Response(readFileSync(filePath))
+    }
+    if (typeof Deno !== "undefined") {
+      testServer = Deno.serve({ port: TEST_PORT }, handler)
+    } else {
+      testServer = Bun.serve({ port: TEST_PORT, fetch: handler })
+    }
   })
 
   afterAll(async () => {
     if (testServer) {
-      testServer.stop()
+      if (typeof Deno !== "undefined") {
+        await testServer.shutdown()
+      } else {
+        testServer.stop()
+      }
     }
   })
 

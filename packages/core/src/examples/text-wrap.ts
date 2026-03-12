@@ -3,12 +3,12 @@
  * Text wrapping example
  * Demonstrates automatic text wrapping when the wrap option is enabled
  */
-import { CliRenderer, createCliRenderer, TextRenderable, BoxRenderable, type MouseEvent, t, fg, bold } from ".."
+import { CliRenderer, createCliRenderer, TextRenderable, BoxRenderable, type MouseEvent, t, fg, bold } from "../index"
 import { TextNodeRenderable } from "../renderables/TextNode"
 import { ScrollBoxRenderable } from "../renderables/ScrollBox"
 import { InputRenderable, InputRenderableEvents } from "../renderables/Input"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
-import { readFile, stat } from "node:fs/promises"
+import { readFile, stat, writeFile } from "node:fs/promises"
 
 let mainContainer: BoxRenderable | null = null
 let contentBox: BoxRenderable | null = null
@@ -687,7 +687,7 @@ export function run(renderer: CliRenderer): void {
           const fileName = `babylon-${Date.now()}.js`
           const filePath = `${tempDir}/${fileName}`
 
-          await Bun.write(filePath, content)
+          await writeFile(filePath, content)
 
           // Load it back from disk
           const loadedContent = await readFile(filePath, "utf8")

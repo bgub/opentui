@@ -5,7 +5,7 @@ import { TextRenderable } from "../Text"
 import { TextTableRenderable } from "../TextTable"
 import { SyntaxStyle } from "../../syntax-style"
 import { RGBA } from "../../lib/RGBA"
-import { TreeSitterClient } from "../../lib/tree-sitter"
+import { TreeSitterClient } from "../../lib/tree-sitter/index"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { mkdir } from "node:fs/promises"
@@ -15,7 +15,7 @@ import {
   type TestRenderer,
   MockTreeSitterClient,
   TestRecorder,
-} from "../../testing"
+} from "../../testing/index"
 import { TextAttributes, type CapturedFrame } from "../../types"
 
 let renderer: TestRenderer

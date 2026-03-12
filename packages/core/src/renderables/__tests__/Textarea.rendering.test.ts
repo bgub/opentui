@@ -4,8 +4,8 @@ import { createTextareaRenderable } from "./renderable-test-utils"
 import { RGBA } from "../../lib/RGBA"
 import { SyntaxStyle } from "../../syntax-style"
 import { OptimizedBuffer } from "../../buffer"
-import { fg, t } from "../../lib"
-import { BoxRenderable, TextareaRenderable, TextRenderable } from ".."
+import { fg, t } from "../../lib/index"
+import { BoxRenderable, TextareaRenderable, TextRenderable } from "../index"
 
 let currentRenderer: TestRenderer
 let renderOnce: () => Promise<void>

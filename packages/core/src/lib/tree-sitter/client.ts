@@ -62,6 +62,7 @@ export class TreeSitterClient extends EventEmitter<TreeSitterClientEvents> {
     | { resolve: () => void; reject: (error: Error) => void; timeoutId: ReturnType<typeof setTimeout> }
     | undefined
   private messageCallbacks: Map<string, (response: any) => void> = new Map()
+  private workerError?: Error
   private messageIdCounter: number = 0
   private editQueues: Map<number, ProcessQueue<EditQueueItem>> = new Map()
   private debouncer: DebounceController
@@ -106,7 +107,13 @@ export class TreeSitterClient extends EventEmitter<TreeSitterClientEvents> {
       }
     }
 
-    this.worker = new Worker(worker_path)
+    try {
+      this.worker = new Worker(worker_path, (globalThis as any).Deno ? { type: "module" } : undefined)
+    } catch (error) {
+      // Deno throws synchronously for invalid URLs; defer so initialize() can catch it
+      this.workerError = error instanceof Error ? error : new Error(String(error))
+      return
+    }
 
     // @ts-ignore - onmessage exists
     this.worker.onmessage = this.handleWorkerMessage.bind(this)
@@ -148,6 +155,10 @@ export class TreeSitterClient extends EventEmitter<TreeSitterClientEvents> {
   async initialize(): Promise<void> {
     if (this.initializePromise) {
       return this.initializePromise
+    }
+
+    if (this.workerError) {
+      throw new Error(`Worker error: ${this.workerError.message}`)
     }
 
     this.initializePromise = new Promise((resolve, reject) => {

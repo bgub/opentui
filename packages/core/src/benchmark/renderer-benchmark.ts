@@ -25,10 +25,8 @@ import { mkdir } from "node:fs/promises"
 
 type MemorySnapshot = { heapUsed: number; heapTotal: number; arrayBuffers: number }
 
-// @ts-ignore
-import cratePath from "../examples/assets/crate.png" with { type: "image/png" }
-// @ts-ignore
-import crateEmissivePath from "../examples/assets/crate_emissive.png" with { type: "image/png" }
+const cratePath = new URL("../examples/assets/crate.png", import.meta.url).pathname
+const crateEmissivePath = new URL("../examples/assets/crate_emissive.png", import.meta.url).pathname
 
 // Setup command line options
 const program = new Command()

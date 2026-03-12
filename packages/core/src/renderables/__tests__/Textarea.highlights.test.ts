@@ -3,7 +3,7 @@ import { createTestRenderer, type TestRenderer, type MockMouse, type MockInput }
 import { createTextareaRenderable } from "./renderable-test-utils"
 import { OptimizedBuffer } from "../../buffer"
 import { SyntaxStyle } from "../../syntax-style"
-import { RGBA } from "../../lib"
+import { RGBA } from "../../lib/index"
 
 let currentRenderer: TestRenderer
 let renderOnce: () => Promise<void>

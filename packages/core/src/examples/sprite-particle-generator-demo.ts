@@ -22,12 +22,9 @@ import { SpriteResourceManager, type ResourceConfig } from "../3d/SpriteResource
 import { SpriteParticleGenerator, type ParticleEffectParameters } from "../3d/animation/SpriteParticleGenerator"
 import { ThreeCliRenderer } from "../3d"
 
-// @ts-ignore
-import heartPath from "./assets/heart.png" with { type: "image/png" }
-// @ts-ignore
-import simpleSquarePath from "./assets/forrest_background.png" with { type: "image/png" }
-// @ts-ignore
-import mainCharRunPath from "./assets/main_char_run_loop.png" with { type: "image/png" }
+const heartPath = new URL("./assets/heart.png", import.meta.url).pathname
+const simpleSquarePath = new URL("./assets/forrest_background.png", import.meta.url).pathname
+const mainCharRunPath = new URL("./assets/main_char_run_loop.png", import.meta.url).pathname
 
 let engine: ThreeCliRenderer | null = null
 let scene: THREE.Scene | null = null

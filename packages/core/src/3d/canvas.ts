@@ -2,13 +2,12 @@ import { GPUCanvasContextMock } from "bun-webgpu"
 import { RGBA } from "../lib/RGBA"
 import { SuperSampleType } from "./WGPURenderer"
 import type { OptimizedBuffer } from "../buffer"
-import { toArrayBuffer } from "bun:ffi"
+import { toArrayBuffer } from "../ffi"
 import { Jimp } from "jimp"
-
-// @ts-ignore
-import shaderTemplate from "./shaders/supersampling.wgsl" with { type: "text" }
+import { readFileSync } from "node:fs"
 
 const WORKGROUP_SIZE = 4
+const shaderTemplate = readFileSync(new URL("./shaders/supersampling.wgsl", import.meta.url).pathname, "utf-8")
 const SUPERSAMPLING_COMPUTE_SHADER = shaderTemplate.replace(/\${WORKGROUP_SIZE}/g, WORKGROUP_SIZE.toString())
 
 export enum SuperSampleAlgorithm {

@@ -10,11 +10,11 @@ import {
   BoxRenderable,
   type BoxOptions,
   vstyles,
-} from "../renderables"
+} from "../renderables/index"
 import type { RenderContext } from "../types"
 import type { OptimizedBuffer } from "../buffer"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
-import { RGBA, parseColor } from "../lib"
+import { RGBA, parseColor } from "../lib/index"
 import type { Renderable } from "../Renderable"
 import { TextAttributes } from "../types"
 

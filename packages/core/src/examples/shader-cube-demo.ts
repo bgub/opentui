@@ -9,7 +9,7 @@ import {
   type KeyEvent,
 } from "../index"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
-import { RGBA } from "../lib"
+import { RGBA } from "../lib/index"
 import { TextureUtils } from "../3d/TextureUtils"
 import {
   Scene as ThreeScene,
@@ -25,7 +25,7 @@ import {
 import * as Filters from "../post/filters"
 import { DistortionEffect, VignetteEffect, BrightnessEffect, BlurEffect, BloomEffect } from "../post/filters"
 import type { OptimizedBuffer } from "../buffer"
-import { ThreeCliRenderer } from "../3d"
+import { ThreeCliRenderer } from "../3d/index"
 
 // State management for the demo
 interface ShaderCubeDemoState {

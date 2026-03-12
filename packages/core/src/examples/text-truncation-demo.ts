@@ -11,7 +11,7 @@ import {
   cyan,
   yellow,
   magenta,
-} from ".."
+} from "../index"
 import { setupCommonDemoKeys } from "./lib/standalone-keys"
 
 let renderer: CliRenderer | null = null

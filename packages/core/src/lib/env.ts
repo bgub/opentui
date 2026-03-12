@@ -1,3 +1,4 @@
+import { getDenoEnvGet, getProcessEnv } from "../runtime"
 import { singleton } from "./singleton.ts"
 
 /**
@@ -64,7 +65,9 @@ function normalizeBoolean(value: string): boolean {
 }
 
 function parseEnvValue(config: EnvVarConfig): string | boolean | number {
-  const envValue = process.env[config.name]
+  const processEnv = getProcessEnv()
+  const denoEnvGet = getDenoEnvGet()
+  const envValue = processEnv?.[config.name] ?? denoEnvGet?.(config.name)
 
   if (envValue === undefined && config.default !== undefined) {
     return config.default

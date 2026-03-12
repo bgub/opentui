@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test"
-import { createTestRenderer, MouseButtons, type MockMouse, type TestRenderer } from "../testing"
+import { createTestRenderer, MouseButtons, type MockMouse, type TestRenderer } from "../testing/index"
 import { Renderable, type RenderableOptions } from "../Renderable"
 import type { RenderContext } from "../types"
 import type { Selection } from "../lib/selection"

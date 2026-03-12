@@ -1,0 +1,5 @@
+{
+  "unstable": ["sloppy-imports", "ffi", "raw-imports"],
+  "nodeModulesDir": "auto",
+  "workspace": ["./packages/core"]
+}

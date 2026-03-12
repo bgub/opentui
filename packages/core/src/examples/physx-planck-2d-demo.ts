@@ -20,10 +20,9 @@ import { SpriteResourceManager, type ResourceConfig } from "../3d/SpriteResource
 import { PhysicsExplosionManager, type PhysicsExplosionHandle } from "../3d/animation/PhysicsExplodingSpriteEffect"
 import { PlanckPhysicsWorld } from "../3d/physics/PlanckPhysicsAdapter"
 import * as planck from "planck"
-import { ThreeCliRenderer } from "../3d"
+import { ThreeCliRenderer } from "../3d/index"
 
-// @ts-ignore
-import cratePath from "./assets/crate.png" with { type: "image/png" }
+const cratePath = new URL("./assets/crate.png", import.meta.url).pathname
 
 interface PhysicsBox {
   rigidBody: planck.Body

@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach } from "bun:test"
-import { createTestRenderer, type TestRenderer } from "../../testing"
+import { createTestRenderer, type TestRenderer } from "../../testing/index"
 import { LineNumberRenderable } from "../LineNumberRenderable"
 import { CodeRenderable } from "../Code"
 import { ScrollBoxRenderable } from "../ScrollBox"

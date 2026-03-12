@@ -4,7 +4,7 @@ import { tmpdir } from "os"
 import { join } from "path"
 import { mkdir, writeFile, unlink } from "fs/promises"
 import { getDataPaths } from "../data-paths"
-import { getTreeSitterClient } from "."
+import { getTreeSitterClient } from "./index"
 
 describe("TreeSitterClient", () => {
   let client: TreeSitterClient
